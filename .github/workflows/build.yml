@@ -1,0 +1,31 @@
+name: Build for Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Test the translation engines
+        run: npm test
+      - name: Build the installer and the portable app
+        run: npx electron-builder --win --publish never
+      - name: Open the packaged app and walk through it
+        run: node test/smoke.js "dist/win-unpacked/Bilingual Reader.exe"
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: 'dist/*.exe' }
+      - name: Create the release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" dist/*.exe --title "Bilingual Reader ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
