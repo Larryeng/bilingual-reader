@@ -2,11 +2,13 @@
 
 English | [繁體中文](README.zh-TW.md)
 
-Read English papers and books side by side with a Traditional Chinese translation. Point at any phrase and the matching words light up in the same color in both languages, and on the original PDF page.
+Read papers and books side by side with a translation in your language. Point at any phrase and the matching words light up in the same color in both languages, and on the original PDF page.
 
 ![An English page on the left and its Chinese translation on the right, with the matching phrase highlighted in both](docs/reader-en.png)
 
-The interface is available in English and Traditional Chinese. It follows your system language, and you can switch at any time from the menu. Translation goes from English to Traditional Chinese (Taiwan).
+The interface is available in English and Traditional Chinese. It follows your system language, and you can switch at any time from the menu.
+
+You choose the language to translate into: 繁體中文, 简体中文, 日本語, 한국어, English, Español, Français, Deutsch, Português (Brasil), Italiano, Русский, Tiếng Việt, Bahasa Indonesia or ไทย. The reader is built and tested mainly for documents in English. Other languages written with spaces between words, such as French, German, Spanish or Russian, should work too. Documents written in Chinese, Japanese, Korean or Thai are not supported as the original.
 
 ## Download
 
@@ -53,6 +55,7 @@ These are rough estimates for a dense two-column paper, at about 3,500 input and
 - Three ways to read: the original page beside the translation, paragraph by paragraph, or one paragraph at a time. Two-column papers come out in the right order.
 - Highlight a word, a phrase, a sentence or any range you drag, with your own tags and notes.
 - A glass magnifier, wheel zoom and dark paper. On a slower computer, set **Effects** to **Light** in the menu.
+- Several translation languages for the same document. Each keeps its own translation and glossary, so switching back never costs anything.
 - A glossary that keeps your chosen translations consistent on every page.
 - A library with folders, search, sorting and multi-select. Deleted documents can be restored for 30 days.
 - Export notes or the full bilingual text as Markdown, or back up everything.
