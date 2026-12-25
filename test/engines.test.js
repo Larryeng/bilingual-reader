@@ -1,0 +1,14 @@
+const test = require('node:test'), assert = require('node:assert'), start = require('./mock');
+let m, gemini, claude;
+test.before(async () => { m = await start(); process.env.READER_GEMINI_BASE = process.env.READER_CLAUDE_BASE = m.base; gemini = require('../src/engines/gemini'); claude = require('../src/engines/claude'); });
+test.after(() => m.close());
+const P = 'x\n{"i":0,"p":1,"en":"Most words change their meaning."}\n';
+for (const [name, get] of [['gemini', () => gemini], ['claude', () => claude]]) {
+  test(name + ' streams text and reports usage', async () => { let last = '', u; const r = await get().run({ key: 'good-key-1234', model: 'm', prompt: P, onText: t => { last = t; }, onUsage: x => { u = x; } }); assert.equal(r.text, last); assert.ok(!r.text.includes('先想')); assert.ok(r.text.includes('"i":0')); assert.deepEqual(u, { in: 900, out: 1300 }); });
+  test(name + ' rejects a bad key', async () => { await assert.rejects(get().check({ key: 'nope' }), e => e.code === 'bad_key'); await assert.rejects(get().run({ key: 'nope', model: 'm', prompt: P, onText() {}, onUsage() {} }), e => e.code === 'bad_key'); });
+  test(name + ' can be cancelled', async () => { const c = new AbortController(); await assert.rejects(get().run({ key: 'good-key-1234', model: 'm', prompt: P.repeat(60), signal: c.signal, onText: () => c.abort(), onUsage() {} }), e => e.code === 'cancelled'); });
+}
+test('gemini reports the daily quota', async () => { m.state.fail = { once: 1, code: 429, body: { error: { message: 'quota', details: [{ violations: [{ quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }] }, { retryDelay: '30s' }] } } }; await assert.rejects(gemini.run({ key: 'good-key-1234', model: 'm', prompt: P, onText() {}, onUsage() {} }), e => e.code === 'daily_limit'); });
+test('gemini waits and retries on the per-minute limit', async () => { m.state.fail = { once: 1, code: 429, body: { error: { message: 'quota', details: [{ violations: [{ quotaId: 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier' }] }, { retryDelay: '1s' }] } } }; const r = await gemini.run({ key: 'good-key-1234', model: 'm', prompt: P, onText() {}, onUsage() {} }); assert.ok(r.text); });
+test('gemini falls back when a model has no thinking setting', async () => { m.state.fail = { once: 1, code: 400, body: { error: { message: 'Thinking level is not supported for this model.' } } }; assert.ok((await gemini.run({ key: 'good-key-1234', model: 'm', prompt: P, onText() {}, onUsage() {} })).text); });
+test('claude reports missing credits', async () => { m.state.fail = { once: 1, code: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } } }; await assert.rejects(claude.run({ key: 'good-key-1234', model: 'm', prompt: P, onText() {}, onUsage() {} }), e => e.code === 'no_credit'); });
