@@ -1,0 +1,20 @@
+appId: io.github.larryeng.bilingual-reader
+productName: Bilingual Reader
+copyright: MIT License
+directories: { output: dist, buildResources: build }
+files: [src/**, app/**, licenses/**, LICENSE, THIRD_PARTY.md, package.json, '!**/*.map']
+electronLanguages: [zh-TW, en-US]
+compression: normal
+win:
+  target: [{ target: nsis, arch: [x64] }, { target: portable, arch: [x64] }]
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  installerLanguages: [en_US, zh_TW]
+  artifactName: BilingualReader-Setup-${version}.${ext}
+portable:
+  artifactName: BilingualReader-Portable-${version}.${ext}
+publish: null

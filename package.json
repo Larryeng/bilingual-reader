@@ -1,0 +1,40 @@
+{
+  "name": "bilingual-reader",
+  "version": "1.2.0",
+  "description": "Read English PDFs side by side with a Traditional Chinese translation, matched phrase by phrase",
+  "keywords": [
+    "pdf",
+    "translation",
+    "bilingual",
+    "reader",
+    "traditional-chinese",
+    "electron",
+    "gemini",
+    "claude"
+  ],
+  "homepage": "https://github.com/Larryeng/bilingual-reader#readme",
+  "bugs": "https://github.com/Larryeng/bilingual-reader/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Larryeng/bilingual-reader.git"
+  },
+  "license": "MIT",
+  "author": "Larryeng",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/engines.test.js",
+    "dist": "electron-builder --win",
+    "test:app": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/literata": "^6.0.0",
+    "@fontsource-variable/noto-sans-tc": "^6.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  }
+}
