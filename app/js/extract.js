@@ -204,6 +204,7 @@
     return paras.map(p => compose(p.lines, words));
   }
 
+  const HYPHEN = /([\p{Script=Latin}\p{Script=Cyrillic}]+)[-\u2010]$/u; // 行尾斷字
   function compose(lines, words) {
     let t = '';
     const out = [];
@@ -211,10 +212,10 @@
       let lead = l.t.length - l.t.trimStart().length;
       const body = l.t.trim();
       if (t) {
-        if (/[A-Za-z]-$/.test(t) && /^[A-Za-z]/.test(body)) {
-          const lw = /([A-Za-z]+)-$/.exec(t)[1].toLowerCase(), rw = /^[A-Za-z]+/.exec(body)[0].toLowerCase();
+        if (HYPHEN.test(t) && /^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(body)) {
+          const lw = HYPHEN.exec(t)[1].toLowerCase(), rw = /^\p{L}+/u.exec(body)[0].toLowerCase();
           if (words.has(lw + rw)) t = t.slice(0, -1);
-          else if (/^[a-z]/.test(body) && !words.has(lw + '-' + rw) && !KEEP_HYPHEN.has(lw) &&
+          else if (/^\p{Ll}/u.test(body) && !words.has(lw + '-' + rw) && !KEEP_HYPHEN.has(lw) &&
                    !(lw.length > 3 && rw.length > 3 && words.has(lw) && words.has(rw))) t = t.slice(0, -1);
         } else if (/\u00AD$/.test(t)) t = t.slice(0, -1);
         else if (!/[—–\/]$/.test(t)) t += ' ';
@@ -236,8 +237,9 @@
   }
 
   /* ---------- 段落種類 ---------- */
+  const LETTER = /[\p{Script=Latin}\p{Script=Cyrillic}]/gu, WORDS = /[\p{Script=Latin}\p{Script=Cyrillic}]{2,}/gu;
   function classify(p, body) {
-    const t = p.text.trim(), letters = (t.match(/[A-Za-z]/g) || []).length, wordsN = (t.match(/[A-Za-z]{2,}/g) || []).length;
+    const t = p.text.trim(), letters = (t.match(LETTER) || []).length, wordsN = (t.match(WORDS) || []).length;
     const alpha = letters / Math.max(t.replace(/\s/g, '').length, 1);
     if (CAPTION.test(t) && wordsN > 1 && !/^\S+\s*[A-Z]?\d+([.\-]\d+)*(\([a-z]\))?,?\s+[a-z]{2,}/.test(t)) return 'caption';
     if (wordsN < 1 || alpha < 0.45) return 'frag';
@@ -264,7 +266,7 @@
     while ((m = re.exec(t))) {
       const e = m.index + m[0].length, before = t.slice(a, m.index + 1), next = t.slice(e, e + 2);
       if (!next) break;
-      if (!/^["“‘'(\[]?[A-Z0-9“"‘(\[α-ωΑ-Ω]/.test(next)) continue;
+      if (!/^["“‘'(\[]?[\p{Lu}0-9“"‘(\[«„¿¡α-ω]/u.test(next)) continue;
       if (t[m.index] === '.') {
         const variable = /[a-z,=] [A-Z]\.$/.test(before) && /^(The|We|This|It|In|For|Our|An?|These|Those|However|If|When|As|To|Then|Thus|Hence|But|And|They|Here|Each|Note|Since|Such|There|Let)\b/.test(t.slice(e, e + 12));
         if (!variable && ABBR.test(before)) {
@@ -295,10 +297,10 @@
   const hash = s => { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 
   function build(raw, W, H, neighbours) {
-    const segs = dropFurniture(raw, H, neighbours).filter(g => /[A-Za-z0-9\u0370-\u03FF]/.test(g.t) || g.t.trim().length > 1);
+    const segs = dropFurniture(raw, H, neighbours).filter(g => /[\p{Script=Latin}\p{Script=Cyrillic}0-9\u0370-\u03FF]/u.test(g.t) || g.t.trim().length > 1);
     if (!segs.length) return [];
     const body = bodySize(segs), words = new Set();
-    for (const s of segs) for (const w of s.t.toLowerCase().replace(/^\S+/, '').replace(/[a-z-]+-$/, '').match(/[a-z]+(?:-[a-z]+)*/g) || []) words.add(w);
+    for (const s of segs) for (const w of s.t.toLowerCase().replace(/^\S+/, '').replace(/[\p{L}-]+-$/u, '').match(/\p{L}+(?:-\p{L}+)*/gu) || []) words.add(w);
     const paras = [];
     for (const run of toRuns(segs, W, body)) paras.push(...toParagraphs(run, body, words));
     for (const p of paras) p.kind = classify(p, body);
