@@ -2,8 +2,8 @@
 const http = require('node:http');
 const answer = prompt => {
   if (/scanned page/.test(prompt)) return JSON.stringify([{ k: 'body', t: 'This is a scanned page. It has two sentences.' }]);
-  const rows = [...prompt.matchAll(/^\{"i":.*$/gm)].map(m => { try { return JSON.parse(m[0]); } catch { return null; } }).filter(x => x?.en);
-  return rows.map(u => { const w = u.en.split(' '), c = []; for (let i = 0; i < w.length; i += 3) c.push(['譯文' + (i / 3 + 1), w.slice(i, i + 3).join(' ')]); return JSON.stringify({ i: u.i, c }); }).join('\n') + '\n{"terms":{"trace tree":"追蹤樹"}}';
+  const rows = [...prompt.matchAll(/^\{"i":.*$/gm)].map(m => { try { return JSON.parse(m[0]); } catch { return null; } }).filter(x => x?.en || x?.src);
+  return rows.map(u => { const w = (u.en || u.src).split(' '), c = []; for (let i = 0; i < w.length; i += 3) c.push(['譯文' + (i / 3 + 1), w.slice(i, i + 3).join(' ')]); return JSON.stringify({ i: u.i, c }); }).join('\n') + '\n{"terms":{"trace tree":"追蹤樹"}}';
 };
 module.exports = () => new Promise(res => {
   const log = []; const state = { fail: null, log };

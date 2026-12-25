@@ -36,6 +36,9 @@ function pdf(lines) { // 一頁的小 PDF，不需要另外放檔案
   await page.setInputFiles('#file', file); await until(page, 'b-tr', 'Translate page'); step('opens a PDF');
   await page.click('#b-tr'); await until(page, 'b-tr', 'Page translated'); await page.waitForFunction(() => document.querySelectorAll('.par .zh .c').length > 2); step('translates the page');
   await page.locator('.par .zh .c').first().click(); await page.click('#pill button:has-text("Key point")'); await until(page, 'n-notes', '1'); step('highlights a phrase');
+  const into = async name => { await page.click('#b-menu'); await page.click('.pickto'); await page.click(`#pop .act:has-text("${name}")`); await page.keyboard.press('Escape'); };
+  await into('Español'); await until(page, 'b-tr', 'Translate page'); await page.click('#b-tr'); await until(page, 'b-tr', 'Page translated'); assert.equal(await page.locator('.par .zh').first().getAttribute('lang'), 'es'); step('translates into another language');
+  await into('繁體中文'); await until(page, 'b-tr', 'Page translated'); step('keeps the first translation when switching back');
   await page.waitForTimeout(1200); await app.close();
 
   [app, page] = await open(); await until(page, 'b-tr', 'Page translated'); await until(page, 'n-notes', '1'); step('keeps the translation and the note after a restart');
